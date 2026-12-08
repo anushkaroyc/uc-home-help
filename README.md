@@ -14,21 +14,33 @@ UC_LOCAL_DEV=1 streamlit run app.py
 python -m pytest -q
 ```
 
-Local development uses SQLite. Without an Anthropic key, it uses labelled catalogue phrase matching. Set `ANTHROPIC_API_KEY` in the local Streamlit secrets file to exercise the live model with SQLite. On Windows, activate with `.venv\Scripts\Activate.ps1` and set `$env:UC_LOCAL_DEV = "1"` before running Streamlit.
+Local development uses SQLite. Without a Groq key, it uses labelled catalogue phrase matching. Set `GROQ_API_KEY` in the local Streamlit secrets file to exercise the live model with SQLite. On Windows, activate with `.venv\Scripts\Activate.ps1` and set `$env:UC_LOCAL_DEV = "1"` before running Streamlit.
 
 ## Set up the hosted demo
 
-1. Create a Supabase project and run `supabase/schema.sql`, then `supabase/seed.sql` in its SQL Editor. The schema restricts database access to the server role.
-2. Copy the project URL and a server-only Supabase secret key from the project settings. Keep the key in Streamlit secrets.
-3. In Streamlit Community Cloud, connect the public GitHub repository and select `main`, `app.py` and Python 3.11. Paste these values into **Advanced settings → Secrets** or into the ignored local file `.streamlit/secrets.toml` for local verification.
+1. Create a free [Groq Console](https://console.groq.com/) account and create a key under **API Keys**. Keep the account on the Free plan.
+2. Create a blank [Google Sheet](https://sheets.google.com/). Copy the ID between `/d/` and `/edit` in its URL.
+3. Create a project in [Google Cloud Console](https://console.cloud.google.com/) and enable **Google Sheets API**. In **IAM & Admin → Service Accounts**, create a service account, then use **Keys → Add key → Create new key → JSON**. For this setup, the Sheet's sharing permission provides access.
+4. **Share the sheet with the service account email** (the JSON file's `client_email`) and grant **Editor** access. Keep the spreadsheet private and keep the downloaded JSON key out of the repo.
+5. In Streamlit Community Cloud, use the public repository's `main` branch, `app.py` and Python 3.11. Paste the new values into **Manage app → Settings → Secrets**. During a new deployment, use **Advanced settings → Secrets**.
 
 ```toml
-ANTHROPIC_API_KEY = "your Anthropic key"
-SUPABASE_URL = "your Supabase project URL"
-SUPABASE_KEY = "your Supabase server-only key"
+GROQ_API_KEY = "your Groq key"
+SHEET_ID = "ID from your Google Sheet URL"
+
+[gcp_service_account]
+type = "service_account"
+project_id = "value from the JSON file"
+private_key_id = "value from the JSON file"
+private_key = "-----BEGIN PRIVATE KEY-----\nreplace with the key from the JSON file\n-----END PRIVATE KEY-----\n"
+client_email = "value from the JSON file"
+client_id = "value from the JSON file"
+token_uri = "https://oauth2.googleapis.com/token"
 ```
 
-Use an Anthropic workspace with a spending cap for the public demo. The app uses `claude-sonnet-5-5` with low effort. That model rejects the `temperature` parameter. Leave `UC_LOCAL_DEV` unset on Community Cloud.
+Keep the literal `\n` escapes from the JSON file in the double-quoted TOML key. For local setup, place this same TOML in the ignored `.streamlit/secrets.toml`. Leave `UC_LOCAL_DEV` unset on Community Cloud.
+
+The hosted app creates the `societies`, `vouches` and `events` tabs and seeds Demo Residency on first connection. To run setup manually, run `python seed.py` with the same local secrets. Re-running setup keeps existing data and adds any missing sample categories. The free-tier setup uses no paid services or billing configuration. Provider quotas apply, including Groq request limits. Google Sheets uniqueness is enforced by the app within one Streamlit process. Use a single app instance as the writer.
 
 ## Edit services and links
 
@@ -39,7 +51,7 @@ The `public_url` fields contain `TODO_VERIFY`. To enable a direct link, manually
 ## Demo data and boundaries
 
 - Demo Residency and its seeded counts are illustrative. Tester vouches are self-reported, deduplicated per session, building and category, and shown separately. They are not verified household bookings.
-- Hosted matching sends job descriptions to Anthropic. The app asks users to omit personal information and keeps recent text in session state. Database analytics persist event metadata, with no message text.
+- Hosted matching sends job descriptions to Groq. The app asks users to omit personal information and keeps recent text in session state. The private Sheet stores event metadata, with no message text.
 - The app does not place bookings, access customer accounts, message professionals, call Urban Company APIs, scrape pages, quote prices or confirm availability. Link-click events describe outbound clicks only.
 - Fixed safety guidance comes before service suggestions when a hazard is detected. It is based on [IndianOil's LPG emergency guidance](https://iocl.com/Recognise%20%26%20Respond%20to%20Pipeline%20Leaks) and the [India emergency response service](https://112.gov.in/). Automated detection cannot cover every situation.
 - Repeat booking lift requires a later study with eligible booking outcome data. This standalone MVP can measure task completion through the outbound link.

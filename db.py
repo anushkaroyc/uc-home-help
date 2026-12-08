@@ -1,9 +1,15 @@
 import re
 import sqlite3
 import uuid
+from collections import defaultdict
 from contextlib import contextmanager
 from dataclasses import dataclass
+from datetime import datetime, timezone
 from difflib import SequenceMatcher
+from threading import RLock
+
+import gspread
+import streamlit as st
 
 DEMO_ID = "1188fcd2-8a03-4595-8640-86b176113a53"
 DEMO_COUNTS = {
@@ -137,41 +143,117 @@ class SQLiteStore:
                        (str(uuid.uuid4()), session_id, event_type, category_key))
 
 
-class SupabaseStore:
-    def __init__(self, url, key):
-        from supabase import ClientOptions, create_client
-        self.client = create_client(url, key, options=ClientOptions(
-            auto_refresh_token=False, persist_session=False, postgrest_client_timeout=2.5,
-        ))
+SHEET_HEADERS = {
+    "societies": ("id", "name", "pincode", "locality", "is_demo", "created_at"),
+    "vouches": ("id", "society_id", "category_key", "source", "session_id", "created_at", "count"),
+    "events": ("id", "session_id", "event_type", "category_key", "created_at"),
+}
+SHEETS_WRITE_LOCK = RLock()
+
+
+def timestamp():
+    return datetime.now(timezone.utc).isoformat()
+
+
+def open_spreadsheet(sheet_id, credentials):
+    scope = ["https://www.googleapis.com/auth/spreadsheets"]
+    return gspread.service_account_from_dict(credentials, scopes=scope).open_by_key(sheet_id)
+
+
+def uncached_rows(worksheet):
+    values = worksheet.get_all_values()
+    if not values:
+        return []
+    headers = values[0]
+    return [dict(zip(headers, row)) for row in values[1:] if any(row)]
+
+
+@st.cache_data(ttl=30, show_spinner=False)
+def cached_rows(spreadsheet_id, name, _worksheet):
+    return uncached_rows(_worksheet)
+
+
+def is_demo(row):
+    return str(row.get("is_demo", "")).strip().lower() == "true"
+
+
+class SheetsStore:
+    def __init__(self, sheet_id, credentials):
+        from seed import seed_sheet
+
+        sheet = open_spreadsheet(sheet_id, credentials)
+        self.sheet_id = sheet_id
+        self.worksheets = seed_sheet(sheet)
+
+    def _read(self, name):
+        return cached_rows(self.sheet_id, name, self.worksheets[name])
+
+    def _append(self, name, row):
+        worksheet = self.worksheets[name]
+        try:
+            worksheet.append_row([row.get(key) if row.get(key) is not None else "" for key in SHEET_HEADERS[name]],
+                                 value_input_option="RAW")
+        finally:
+            if name != "events":
+                cached_rows.clear(self.sheet_id, name, worksheet)
 
     def society(self, society_id):
-        rows = self.client.table("societies").select("*").eq("id", society_id).limit(1).execute().data
-        return next(iter(rows), None)
+        return next((row | {"is_demo": is_demo(row)} for row in self._read("societies")
+                     if row["id"] == society_id), None)
 
     def societies(self, pincode):
-        return self.client.table("societies").select("*").eq("pincode", pincode).execute().data
+        return [row | {"is_demo": is_demo(row)} for row in self._read("societies")
+                if row["pincode"] == pincode]
 
     def join(self, name, pincode, locality):
-        from postgrest.exceptions import APIError
-        try:
-            row = {"name": name, "pincode": pincode, "locality": locality}
-            return self.client.table("societies").insert(row).execute().data[0]
-        except APIError as exc:
-            if exc.code != "23505":
-                raise
-            return match_name(name, self.societies(pincode))
+        with SHEETS_WRITE_LOCK:
+            fresh = uncached_rows(self.worksheets["societies"])
+            match = match_name(name, (r for r in fresh if r["pincode"] == pincode))
+            if match:
+                return match | {"is_demo": is_demo(match)}
+            row = {"id": str(uuid.uuid4()), "name": name, "pincode": pincode,
+                   "locality": locality, "is_demo": False, "created_at": timestamp()}
+            self._append("societies", row)
+            return row
 
     def counts(self, society_id):
-        return self.client.rpc("uc_vouch_counts", {"p_society_id": society_id}).execute().data
+        societies = self._read("societies")
+        home = next((r for r in societies if r["id"] == society_id), None)
+        if home is None:
+            return []
+        nearby = {r["id"] for r in societies if r["pincode"] == home["pincode"]
+                  and r["locality"].casefold() == home["locality"].casefold()
+                  and is_demo(r) == is_demo(home)}
+        totals = defaultdict(int)
+        seen = set()
+        for vote in self._read("vouches"):
+            location, category, source, session = (
+                vote["society_id"], vote["category_key"], vote["source"], vote["session_id"],
+            )
+            if location not in nearby or source not in {"user", "sample"}:
+                continue
+            weight = int(vote["count"]) if source == "sample" else 1
+            for scope in (("building", "locality") if location == society_id else ("locality",)):
+                marker = (scope, category, source, session)
+                if marker not in seen:
+                    totals[(scope, category, source)] += weight
+                    seen.add(marker)
+        return [{"scope": scope, "category_key": category, "source": source, "count": count}
+                for (scope, category, source), count in totals.items()]
 
     def vouch(self, society_id, category_key, session_id):
-        row = {"society_id": society_id, "category_key": category_key,
-               "session_id": session_id, "source": "user"}
-        result = self.client.table("vouches").upsert(
-            row, on_conflict="session_id,society_id,category_key,source", ignore_duplicates=True
-        ).execute()
-        return bool(result.data)
+        with SHEETS_WRITE_LOCK:
+            rows = uncached_rows(self.worksheets["vouches"])
+            if any(r["source"] == "user" and
+                   (r["society_id"], r["category_key"], r["session_id"]) ==
+                   (society_id, category_key, session_id) for r in rows):
+                return False
+            self._append("vouches", {
+                "id": str(uuid.uuid4()), "society_id": society_id, "category_key": category_key,
+                "source": "user", "session_id": session_id, "created_at": timestamp(), "count": 1,
+            })
+            return True
 
     def event(self, session_id, event_type, category_key=None):
-        self.client.table("events").insert({"session_id": session_id, "event_type": event_type,
-                                             "category_key": category_key}).execute()
+        self._append("events", {"id": str(uuid.uuid4()), "session_id": session_id, "event_type": event_type,
+                                "category_key": category_key, "created_at": timestamp()})

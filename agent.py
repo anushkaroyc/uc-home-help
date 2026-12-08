@@ -5,7 +5,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 
-MODEL = "claude-sonnet-5-5"
+from llm import LLMBusyError, generate_json
 PROMPT = Path(__file__).with_name("prompts").joinpath("system_prompt.md").read_text()
 SAFE_STEPS = {
     "gas": [
@@ -144,16 +144,14 @@ def interpret(conversation_history, catalogue, *, client=None, local=False):
     messages = [{"role": m["role"], "content": scrub(m["content"])} for m in history]
     for attempt in range(2):
         try:
-            response = client.messages.create(
-                model=MODEL, max_tokens=850, system=system, messages=messages,
-                thinking={"type": "between_tools"}, output_config={"effort": "low"},
-            )
-            raw = "".join(block.text for block in response.content if block.type == "text").strip()
+            raw = generate_json(client, system, messages).strip()
             if raw.startswith("```") and raw.endswith("```"):
                 raw = raw.partition("\n")[2][:-3].strip()
             return grounded(Answer.model_validate_json(raw), catalogue, remaining)
         except (ValidationError, ValueError, KeyError):
             system += "\nThe prior output was invalid. Return valid JSON and exact catalogue names only."
+        except LLMBusyError as exc:
+            raise AgentError(str(exc)) from None
         except Exception as exc:
             raise AgentError("Service matching is temporarily unavailable. Please try again.") from exc
     raise AgentError("We couldn’t match this request reliably. Please try a shorter description.")

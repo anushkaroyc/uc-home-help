@@ -1,11 +1,15 @@
 from types import SimpleNamespace as NS
 
+import httpx
+from groq import APITimeoutError, RateLimitError
+
 import pytest
 from pydantic import ValidationError
 
 from agent import AgentError, Answer, interpret
 from catalogue import UC_HOME, Service, load_catalogue
 from db import DEMO_ID, SQLiteStore, choose_proof, clean_label, valid_pincode
+from llm import MODEL_NAME
 
 SERVICES = load_catalogue()
 CASES = [
@@ -28,8 +32,10 @@ def fake(*items):
     def create(**kwargs):
         result = items[len(calls)]
         calls.append(kwargs)
-        return NS(content=[NS(text=result, type="text")])
-    return NS(messages=NS(create=create)), calls
+        if isinstance(result, Exception):
+            raise result
+        return NS(choices=[NS(message=NS(content=result))])
+    return NS(chat=NS(completions=NS(create=create))), calls
 
 
 def test_catalogue():
@@ -68,8 +74,10 @@ def test_schema_and_retry():
     valid = '{"type":"answer","match":{"category_key":"plumbing","service_name":"Sink or drain blockage","why":"₹100 today"},"cost_drivers":["invented"],"confidence":"high"}'
     model, calls = fake("invalid", valid)
     answer = interpret(history("kitchen sink choked"), SERVICES, client=model)
-    assert [x["model"] for x in calls] == ["claude-sonnet-5-5"] * 2
-    assert "temperature" not in calls[0]
+    assert [x["model"] for x in calls] == [MODEL_NAME] * 2
+    assert calls[0]["temperature"] == 0.2
+    assert calls[0]["timeout"] == 20
+    assert calls[0]["response_format"] == {"type": "json_object"}
     assert "invented" not in answer.cost_drivers
     assert "₹" not in answer.match.why
     model, calls = fake("invalid", "invalid")
@@ -92,7 +100,7 @@ def test_clarify_budget():
     model, calls = fake('{"type":"clarify","clarifying_question":"What kind?"}',
                         '{"type":"answer","match":{"category_key":"plumbing","service_name":"Sink or drain blockage","why":"x"}}')
     assert interpret(turns, SERVICES, client=model).type == "answer"
-    assert "Questions remaining: 0" in calls[0]["system"]
+    assert "Questions remaining: 0" in calls[0]["messages"][0]["content"]
 
 
 def test_pincode_and_label():
@@ -120,3 +128,26 @@ def test_vouches_threshold_and_fallback(tmp_path):
     assert (proof.count, proof.sample, proof.place) == (5, False, a["locality"])
     assert choose_proof(b, store.counts(b["id"]), "plumbing").place == b["name"]
     assert choose_proof(demo, store.counts(DEMO_ID), "salon_men").sample
+
+
+def test_groq_retries_429_then_success(monkeypatch):
+    pauses = []
+    monkeypatch.setattr("llm.sleep", pauses.append)
+    failure = RateLimitError("private error", response=httpx.Response(429, request=httpx.Request(
+        "POST", "https://api.groq.com/openai/v1/chat/completions")), body=None)
+    model, calls = fake(failure, '{"type":"out_of_scope"}')
+    assert interpret(history("book me a cab"), SERVICES, client=model).type == "out_of_scope"
+    assert len(calls) == 2
+    assert len(pauses) == 1 and pauses[0] > 0
+
+
+@pytest.mark.parametrize("timed_out", [False, True])
+def test_busy_after_second_groq_failure(monkeypatch, timed_out):
+    monkeypatch.setattr("llm.sleep", lambda _: None)
+    request = httpx.Request("POST", "https://api.groq.com/openai/v1/chat/completions")
+    failure = APITimeoutError(request) if timed_out else RateLimitError(
+        "private error", response=httpx.Response(429, request=request), body=None)
+    model, calls = fake(failure, failure)
+    with pytest.raises(AgentError, match="Too many requests right now, please try again in a minute"):
+        interpret(history("sink blocked"), SERVICES, client=model)
+    assert len(calls) == 2

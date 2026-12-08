@@ -3,11 +3,12 @@ from pathlib import Path
 from uuid import UUID, uuid4
 
 import streamlit as st
-from anthropic import Anthropic
 
 from agent import AgentError, interpret
 from catalogue import load_catalogue
-from db import DEMO_ID, THRESHOLD, SQLiteStore, SupabaseStore, choose_proof, clean_label, match_name, similar_names, valid_pincode
+from db import DEMO_ID, THRESHOLD, SheetsStore, SQLiteStore, choose_proof, clean_label, match_name, similar_names, valid_pincode
+
+from llm import make_client
 
 st.set_page_config(page_title="UC Home Help — Ask Your Building", page_icon="🏠", layout="centered")
 st.html("""
@@ -31,13 +32,13 @@ def local_store(path):
 
 
 @st.cache_resource
-def production_store(url, key):
-    return SupabaseStore(url, key)
+def production_store(sheet_id, credentials):
+    return SheetsStore(sheet_id, credentials)
 
 
 @st.cache_resource
 def model_client(key):
-    return Anthropic(api_key=key, timeout=4.5, max_retries=0)
+    return make_client(key)
 
 
 def config(key):
@@ -313,10 +314,11 @@ st.caption("MVP demo · does not book services · sample neighbour data is label
 st.title("UC Home Help")
 st.write("Describe what you need at home. We’ll help you find an Urban Company service.")
 local_mode = os.environ.get("UC_LOCAL_DEV") == "1"
-api_key = config("ANTHROPIC_API_KEY")
-url, key = config("SUPABASE_URL"), config("SUPABASE_KEY")
-if not local_mode and not (api_key and url and key):
-    st.error("The demo is waiting for its Anthropic and Supabase configuration.")
+api_key = config("GROQ_API_KEY")
+sheet_id = config("SHEET_ID")
+credentials = config("gcp_service_account")
+if not local_mode and not (api_key and sheet_id and credentials):
+    st.error("The demo is waiting for its Groq and Google Sheets configuration.")
     st.stop()
 
 rules_mode = local_mode and not api_key
@@ -324,7 +326,7 @@ if rules_mode:
     st.caption("Local development · catalogue phrase matching")
 client = model_client(api_key) if api_key else None
 try:
-    store = local_store(Path(__file__).with_name("local.sqlite3")) if local_mode else production_store(url, key)
+    store = local_store(Path(__file__).with_name("local.sqlite3")) if local_mode else production_store(sheet_id, dict(credentials))
 except Exception:
     st.error("The demo couldn’t connect to its data store. Try again later.")
     st.stop()
@@ -352,5 +354,5 @@ with st.expander("About this demo"):
              "This standalone demo links to public UC pages. It cannot make bookings or message anyone.")
     st.write("Illustrative counts and self-reported demo vouches are separate. A production integration "
              "could ask households to explicitly recommend a service after a completed booking.")
-    st.write("In the hosted demo, the job description is sent to Anthropic for matching. "
+    st.write("In the hosted demo, the job description is sent to Groq for matching. "
              "In-app event records store anonymous session IDs and event types, with no message text.")
