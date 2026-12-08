@@ -1,0 +1,4 @@
+streamlit==1.68.0
+anthropic==2.18.0
+supabase==2.34.1
+pydantic==2.14.4

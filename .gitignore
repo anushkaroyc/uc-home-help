@@ -1,0 +1,7 @@
+.venv/
+.venv311/
+__pycache__/
+.pytest_cache/
+.streamlit/secrets.toml
+*.sqlite3*
+.env*

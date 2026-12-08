@@ -1,0 +1,688 @@
+[
+  {
+    "category_key": "cleaning",
+    "category_name": "Cleaning",
+    "service_name": "Bathroom cleaning",
+    "typical_problems": [
+      "dirty bathroom",
+      "hard water stains",
+      "bathroom saaf"
+    ],
+    "what_pro_does": "Clean bathroom surfaces and fixtures covered by the selected service.",
+    "typical_duration_text": "Depends on bathroom count and condition.",
+    "cost_drivers": [
+      "Number of bathrooms",
+      "Depth of cleaning"
+    ],
+    "prep_tips": [
+      "Move loose toiletries."
+    ],
+    "public_url": "TODO_VERIFY"
+  },
+  {
+    "category_key": "cleaning",
+    "category_name": "Cleaning",
+    "service_name": "Kitchen cleaning",
+    "typical_problems": [
+      "greasy kitchen",
+      "kitchen deep clean",
+      "kitchen safai"
+    ],
+    "what_pro_does": "Clean accessible kitchen surfaces according to the selected scope.",
+    "typical_duration_text": "Depends on kitchen size and condition.",
+    "cost_drivers": [
+      "Size",
+      "Grease buildup",
+      "Add-ons"
+    ],
+    "prep_tips": [
+      "Clear the counters."
+    ],
+    "public_url": "TODO_VERIFY"
+  },
+  {
+    "category_key": "cleaning",
+    "category_name": "Cleaning",
+    "service_name": "Full-home cleaning",
+    "typical_problems": [
+      "deep clean whole house",
+      "move in cleaning",
+      "ghar ki safai"
+    ],
+    "what_pro_does": "Clean rooms and surfaces included in the chosen package.",
+    "typical_duration_text": "Plan for several hours depending on scope.",
+    "cost_drivers": [
+      "Home size",
+      "Furnished or unfurnished",
+      "Package scope"
+    ],
+    "prep_tips": [
+      "List priority rooms."
+    ],
+    "public_url": "TODO_VERIFY"
+  },
+  {
+    "category_key": "cleaning",
+    "category_name": "Cleaning",
+    "service_name": "Sofa and carpet cleaning",
+    "typical_problems": [
+      "sofa stain",
+      "carpet cleaning",
+      "sofa ganda"
+    ],
+    "what_pro_does": "Inspect upholstery or carpet and clean using an appropriate method.",
+    "typical_duration_text": "Cleaning and drying time depend on fabric and size.",
+    "cost_drivers": [
+      "Size",
+      "Fabric",
+      "Stain treatment"
+    ],
+    "prep_tips": [
+      "Mention delicate fabrics or past treatments."
+    ],
+    "public_url": "TODO_VERIFY"
+  },
+  {
+    "category_key": "pest_control",
+    "category_name": "Pest control",
+    "service_name": "General pest control",
+    "typical_problems": [
+      "cockroaches in kitchen",
+      "ants in kitchen",
+      "tilchatte",
+      "cheenti"
+    ],
+    "what_pro_does": "Inspect affected areas and apply treatment appropriate to the pest.",
+    "typical_duration_text": "Varies by area and treatment.",
+    "cost_drivers": [
+      "Rooms affected",
+      "Pest severity",
+      "Follow-up"
+    ],
+    "prep_tips": [
+      "Mention pets and children before treatment."
+    ],
+    "public_url": "TODO_VERIFY"
+  },
+  {
+    "category_key": "pest_control",
+    "category_name": "Pest control",
+    "service_name": "Termite control",
+    "typical_problems": [
+      "termite in cupboard",
+      "deemak",
+      "white ants"
+    ],
+    "what_pro_does": "Inspect the affected wood and surrounding area for treatment planning.",
+    "typical_duration_text": "Depends on inspection and extent.",
+    "cost_drivers": [
+      "Area affected",
+      "Treatment method"
+    ],
+    "prep_tips": [
+      "Note where you first noticed activity."
+    ],
+    "public_url": "TODO_VERIFY"
+  },
+  {
+    "category_key": "pest_control",
+    "category_name": "Pest control",
+    "service_name": "Bed bug control",
+    "typical_problems": [
+      "bed bugs",
+      "khatmal",
+      "bugs on mattress"
+    ],
+    "what_pro_does": "Inspect affected sleeping areas and plan treatment.",
+    "typical_duration_text": "Depends on room count and treatment schedule.",
+    "cost_drivers": [
+      "Rooms",
+      "Treatment visits"
+    ],
+    "prep_tips": [
+      "Ask the provider about preparation."
+    ],
+    "public_url": "TODO_VERIFY"
+  },
+  {
+    "category_key": "plumbing",
+    "category_name": "Plumbing",
+    "service_name": "Tap repair",
+    "typical_problems": [
+      "tap dripping",
+      "nalki leak",
+      "nal tapak raha"
+    ],
+    "what_pro_does": "Inspect the tap and repair or replace faulty fittings if required.",
+    "typical_duration_text": "Depends on the fitting and parts.",
+    "cost_drivers": [
+      "Tap type",
+      "Replacement parts"
+    ],
+    "prep_tips": [
+      "Clear access to the tap."
+    ],
+    "public_url": "TODO_VERIFY"
+  },
+  {
+    "category_key": "plumbing",
+    "category_name": "Plumbing",
+    "service_name": "Sink or drain blockage",
+    "typical_problems": [
+      "kitchen sink choked water not going",
+      "kitchen sink choked",
+      "sink blocked",
+      "nali band",
+      "drain clogged"
+    ],
+    "what_pro_does": "Inspect the drain and clear the blockage where accessible.",
+    "typical_duration_text": "Depends on the source and accessibility.",
+    "cost_drivers": [
+      "Blockage location",
+      "Access",
+      "Parts if needed"
+    ],
+    "prep_tips": [
+      "Say whether other drains are slow too."
+    ],
+    "public_url": "TODO_VERIFY"
+  },
+  {
+    "category_key": "plumbing",
+    "category_name": "Plumbing",
+    "service_name": "Toilet flush repair",
+    "typical_problems": [
+      "flush not working",
+      "toilet keeps running",
+      "flush kharab"
+    ],
+    "what_pro_does": "Inspect the flush mechanism and address faulty cistern parts.",
+    "typical_duration_text": "Depends on the cistern design and parts.",
+    "cost_drivers": [
+      "Cistern design",
+      "Replacement parts"
+    ],
+    "prep_tips": [
+      "Mention whether the tank is concealed."
+    ],
+    "public_url": "TODO_VERIFY"
+  },
+  {
+    "category_key": "plumbing",
+    "category_name": "Plumbing",
+    "service_name": "Water leak or supply issue",
+    "typical_problems": [
+      "pipe leaking",
+      "low water pressure",
+      "pani nahi aa raha"
+    ],
+    "what_pro_does": "Inspect the reported point and identify whether the issue is reachable from within the home.",
+    "typical_duration_text": "Depends on access and source.",
+    "cost_drivers": [
+      "Location",
+      "Access",
+      "Pipe or fitting parts"
+    ],
+    "prep_tips": [
+      "Say which fixtures are affected."
+    ],
+    "public_url": "TODO_VERIFY"
+  },
+  {
+    "category_key": "plumbing",
+    "category_name": "Plumbing",
+    "service_name": "Plumbing fixture installation",
+    "typical_problems": [
+      "install tap",
+      "fit health faucet",
+      "new sink fitting"
+    ],
+    "what_pro_does": "Fit the chosen fixture to compatible connections.",
+    "typical_duration_text": "Depends on fit and existing connections.",
+    "cost_drivers": [
+      "Fixture",
+      "Connection changes",
+      "Extra materials"
+    ],
+    "prep_tips": [
+      "Have the fixture and its fittings ready."
+    ],
+    "public_url": "TODO_VERIFY"
+  },
+  {
+    "category_key": "electrical",
+    "category_name": "Electrical",
+    "service_name": "Switch or socket repair",
+    "typical_problems": [
+      "socket not working",
+      "switch kharab",
+      "plug point dead"
+    ],
+    "what_pro_does": "Check the switch or socket and repair the fitting where appropriate.",
+    "typical_duration_text": "Depends on the fitting and circuit condition.",
+    "cost_drivers": [
+      "Fitting type",
+      "Replacement parts"
+    ],
+    "prep_tips": [
+      "Describe the affected outlet."
+    ],
+    "public_url": "TODO_VERIFY"
+  },
+  {
+    "category_key": "electrical",
+    "category_name": "Electrical",
+    "service_name": "Fan installation or repair",
+    "typical_problems": [
+      "fan making noise",
+      "fan not spinning",
+      "pankha awaz",
+      "install fan"
+    ],
+    "what_pro_does": "Inspect the fan and its mounting or fit a compatible replacement.",
+    "typical_duration_text": "Depends on fan type and mounting.",
+    "cost_drivers": [
+      "Fan type",
+      "Mount",
+      "Parts"
+    ],
+    "prep_tips": [
+      "Note the fan model and symptoms."
+    ],
+    "public_url": "TODO_VERIFY"
+  },
+  {
+    "category_key": "electrical",
+    "category_name": "Electrical",
+    "service_name": "Light installation or repair",
+    "typical_problems": [
+      "fit ceiling light",
+      "tube light not working",
+      "light fitting"
+    ],
+    "what_pro_does": "Inspect or fit the fixture using compatible wiring.",
+    "typical_duration_text": "Depends on the fitting and height.",
+    "cost_drivers": [
+      "Fixture type",
+      "Height",
+      "Materials"
+    ],
+    "prep_tips": [
+      "Have the new fixture available."
+    ],
+    "public_url": "TODO_VERIFY"
+  },
+  {
+    "category_key": "electrical",
+    "category_name": "Electrical",
+    "service_name": "Wiring fault inspection",
+    "typical_problems": [
+      "power trips repeatedly",
+      "room has no power",
+      "wiring fault"
+    ],
+    "what_pro_does": "Inspect the affected circuit and identify the likely repair scope.",
+    "typical_duration_text": "Depends on fault location and access.",
+    "cost_drivers": [
+      "Circuit size",
+      "Access",
+      "Materials"
+    ],
+    "prep_tips": [
+      "Note which rooms are affected."
+    ],
+    "public_url": "TODO_VERIFY"
+  },
+  {
+    "category_key": "electrical",
+    "category_name": "Electrical",
+    "service_name": "Appliance electrical installation",
+    "typical_problems": [
+      "install exhaust fan",
+      "electrical connection for oven"
+    ],
+    "what_pro_does": "Check compatibility and fit the connection where covered.",
+    "typical_duration_text": "Depends on the appliance and existing connection.",
+    "cost_drivers": [
+      "Appliance",
+      "Existing circuit",
+      "Materials"
+    ],
+    "prep_tips": [
+      "Have model and installation instructions ready."
+    ],
+    "public_url": "TODO_VERIFY"
+  },
+  {
+    "category_key": "ac_appliance",
+    "category_name": "AC & appliance repair",
+    "service_name": "AC servicing",
+    "typical_problems": [
+      "routine AC clean",
+      "ac filter dirty",
+      "ac service karana"
+    ],
+    "what_pro_does": "Clean the AC components included in the service and check basic operation.",
+    "typical_duration_text": "Varies with unit type and selected service.",
+    "cost_drivers": [
+      "AC type",
+      "Number of units",
+      "Service scope"
+    ],
+    "prep_tips": [
+      "Provide access to the indoor and outdoor units."
+    ],
+    "public_url": "TODO_VERIFY"
+  },
+  {
+    "category_key": "ac_appliance",
+    "category_name": "AC & appliance repair",
+    "service_name": "AC repair",
+    "typical_problems": [
+      "AC se paani tapak raha hai",
+      "ac not cooling",
+      "ac smells bad",
+      "ac leaking"
+    ],
+    "what_pro_does": "Inspect the AC error or symptom and explain the repair options.",
+    "typical_duration_text": "Depends on inspection and parts availability.",
+    "cost_drivers": [
+      "AC type",
+      "Fault",
+      "Parts"
+    ],
+    "prep_tips": [
+      "Note when the symptom starts."
+    ],
+    "public_url": "TODO_VERIFY"
+  },
+  {
+    "category_key": "ac_appliance",
+    "category_name": "AC & appliance repair",
+    "service_name": "Geyser repair",
+    "typical_problems": [
+      "geyser makes noise and water is lukewarm",
+      "geyser not heating",
+      "garam pani nahi"
+    ],
+    "what_pro_does": "Inspect the water heater and explain the repair options.",
+    "typical_duration_text": "Depends on fault, model and parts.",
+    "cost_drivers": [
+      "Model",
+      "Fault",
+      "Parts"
+    ],
+    "prep_tips": [
+      "Share the model and symptom."
+    ],
+    "public_url": "TODO_VERIFY"
+  },
+  {
+    "category_key": "ac_appliance",
+    "category_name": "AC & appliance repair",
+    "service_name": "Geyser servicing",
+    "typical_problems": [
+      "geyser descaling",
+      "water heater scale"
+    ],
+    "what_pro_does": "Check the heater and discuss cleaning or descaling where applicable.",
+    "typical_duration_text": "Depends on heater type and access.",
+    "cost_drivers": [
+      "Scale buildup",
+      "Model",
+      "Access"
+    ],
+    "prep_tips": [
+      "Find the model details if available."
+    ],
+    "public_url": "TODO_VERIFY"
+  },
+  {
+    "category_key": "ac_appliance",
+    "category_name": "AC & appliance repair",
+    "service_name": "Washing machine repair",
+    "typical_problems": [
+      "washer leaking",
+      "washing machine not spinning",
+      "machine drain error"
+    ],
+    "what_pro_does": "Inspect the reported symptom and explain the repair options.",
+    "typical_duration_text": "Depends on inspection and parts.",
+    "cost_drivers": [
+      "Machine type",
+      "Fault",
+      "Parts"
+    ],
+    "prep_tips": [
+      "Note any error code."
+    ],
+    "public_url": "TODO_VERIFY"
+  },
+  {
+    "category_key": "ac_appliance",
+    "category_name": "AC & appliance repair",
+    "service_name": "Refrigerator repair",
+    "typical_problems": [
+      "fridge not cooling",
+      "freezer icing",
+      "fridge thanda nahi"
+    ],
+    "what_pro_does": "Check cooling operation and identify the repair scope.",
+    "typical_duration_text": "Depends on fault and model.",
+    "cost_drivers": [
+      "Model",
+      "Fault",
+      "Parts"
+    ],
+    "prep_tips": [
+      "Note when cooling changed."
+    ],
+    "public_url": "TODO_VERIFY"
+  },
+  {
+    "category_key": "ac_appliance",
+    "category_name": "AC & appliance repair",
+    "service_name": "Chimney servicing or repair",
+    "typical_problems": [
+      "kitchen chimney noisy",
+      "chimney cleaning",
+      "chimney suction low"
+    ],
+    "what_pro_does": "Inspect the kitchen chimney and confirm the required service.",
+    "typical_duration_text": "Depends on chimney type and condition.",
+    "cost_drivers": [
+      "Model",
+      "Grease buildup",
+      "Parts"
+    ],
+    "prep_tips": [
+      "Clear nearby cooking surfaces."
+    ],
+    "public_url": "TODO_VERIFY"
+  },
+  {
+    "category_key": "water_purifier",
+    "category_name": "Water purifier",
+    "service_name": "Water purifier servicing or repair",
+    "typical_problems": [
+      "ro not working",
+      "purifier filter change",
+      "ro paani kam"
+    ],
+    "what_pro_does": "Check purifier function and confirm whether service or repair is needed.",
+    "typical_duration_text": "Depends on model and service scope.",
+    "cost_drivers": [
+      "Filter or parts",
+      "Model",
+      "Service scope"
+    ],
+    "prep_tips": [
+      "Note the model and last service date."
+    ],
+    "public_url": "TODO_VERIFY"
+  },
+  {
+    "category_key": "carpentry",
+    "category_name": "Carpentry",
+    "service_name": "Furniture or door repair",
+    "typical_problems": [
+      "door latch broken",
+      "cupboard hinge",
+      "drawer stuck",
+      "darwaza atak raha"
+    ],
+    "what_pro_does": "Inspect the furniture or fitting and confirm repair scope.",
+    "typical_duration_text": "Depends on the fitting and access.",
+    "cost_drivers": [
+      "Fitting type",
+      "Materials",
+      "Number of items"
+    ],
+    "prep_tips": [
+      "List the exact fittings that need work."
+    ],
+    "public_url": "TODO_VERIFY"
+  },
+  {
+    "category_key": "carpentry",
+    "category_name": "Carpentry",
+    "service_name": "Furniture assembly or mounting",
+    "typical_problems": [
+      "assemble bed",
+      "hang shelf",
+      "put up curtain rod"
+    ],
+    "what_pro_does": "Assemble or mount after checking the fittings and surface.",
+    "typical_duration_text": "Depends on item size and mounting surface.",
+    "cost_drivers": [
+      "Item count",
+      "Surface",
+      "Hardware"
+    ],
+    "prep_tips": [
+      "Keep assembly instructions and hardware ready."
+    ],
+    "public_url": "TODO_VERIFY"
+  },
+  {
+    "category_key": "painting",
+    "category_name": "Painting",
+    "service_name": "Painting consultation",
+    "typical_problems": [
+      "repaint bedroom",
+      "peeling paint",
+      "deewar paint"
+    ],
+    "what_pro_does": "Assess the surfaces and confirm preparation and painting scope.",
+    "typical_duration_text": "Inspection and job length depend on area and surface condition.",
+    "cost_drivers": [
+      "Surface condition",
+      "Area",
+      "Paint and preparation"
+    ],
+    "prep_tips": [
+      "List the walls or rooms involved."
+    ],
+    "public_url": "TODO_VERIFY"
+  },
+  {
+    "category_key": "salon_women",
+    "category_name": "Salon for women",
+    "service_name": "Waxing and threading",
+    "typical_problems": [
+      "need threading and waxing before saturday",
+      "eyebrow threading",
+      "waxing at home"
+    ],
+    "what_pro_does": "Provide the selected waxing or threading service at home.",
+    "typical_duration_text": "Depends on selected areas and combination.",
+    "cost_drivers": [
+      "Areas selected",
+      "Service combination"
+    ],
+    "prep_tips": [
+      "Mention skin sensitivity to the professional."
+    ],
+    "public_url": "TODO_VERIFY"
+  },
+  {
+    "category_key": "salon_women",
+    "category_name": "Salon for women",
+    "service_name": "Facial and cleanup",
+    "typical_problems": [
+      "facial at home",
+      "face cleanup"
+    ],
+    "what_pro_does": "Provide the selected facial or cleanup after confirming the chosen service.",
+    "typical_duration_text": "Depends on the treatment selected.",
+    "cost_drivers": [
+      "Treatment type",
+      "Add-ons"
+    ],
+    "prep_tips": [
+      "Mention known skin sensitivities."
+    ],
+    "public_url": "TODO_VERIFY"
+  },
+  {
+    "category_key": "salon_women",
+    "category_name": "Salon for women",
+    "service_name": "Manicure and pedicure",
+    "typical_problems": [
+      "mani pedi",
+      "manicure",
+      "pedicure at home"
+    ],
+    "what_pro_does": "Provide the selected hand or foot grooming service.",
+    "typical_duration_text": "Depends on treatment and combination.",
+    "cost_drivers": [
+      "Treatment type",
+      "Services combined"
+    ],
+    "prep_tips": [
+      "Arrange a comfortable seat."
+    ],
+    "public_url": "TODO_VERIFY"
+  },
+  {
+    "category_key": "salon_men",
+    "category_name": "Salon for men",
+    "service_name": "Haircut and grooming",
+    "typical_problems": [
+      "haircut at home for my dad",
+      "mens haircut",
+      "beard trim",
+      "daadhi trim"
+    ],
+    "what_pro_does": "Provide the selected haircut or grooming service.",
+    "typical_duration_text": "Depends on style and combination.",
+    "cost_drivers": [
+      "Haircut or beard work",
+      "Extras"
+    ],
+    "prep_tips": [
+      "Have a chair in a well-lit spot."
+    ],
+    "public_url": "TODO_VERIFY"
+  },
+  {
+    "category_key": "spa_massage",
+    "category_name": "Spa & massage",
+    "service_name": "At-home massage",
+    "typical_problems": [
+      "massage at home",
+      "relaxation massage",
+      "spa at home"
+    ],
+    "what_pro_does": "Provide the selected wellness massage at home.",
+    "typical_duration_text": "Depends on the selected session.",
+    "cost_drivers": [
+      "Session duration",
+      "Massage type"
+    ],
+    "prep_tips": [
+      "Make room for equipment and discuss comfort preferences."
+    ],
+    "public_url": "TODO_VERIFY"
+  }
+]
