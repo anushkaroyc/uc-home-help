@@ -40,7 +40,7 @@ token_uri = "https://oauth2.googleapis.com/token"
 
 Keep the literal `\n` escapes from the JSON file in the double-quoted TOML key. For local setup, place this same TOML in the ignored `.streamlit/secrets.toml`. Leave `UC_LOCAL_DEV` unset on Community Cloud.
 
-The hosted app creates the `societies`, `vouches` and `events` tabs and seeds Demo Residency on first connection. To run setup manually, run `python seed.py` with the same local secrets. Re-running setup keeps existing data and adds any missing sample categories. The free-tier setup uses no paid services or billing configuration. Provider quotas apply, including Groq request limits. Google Sheets uniqueness is enforced by the app within one Streamlit process. Use a single app instance as the writer.
+The hosted app creates the `societies`, `vouches`, `events` and `professionals` tabs and seeds Demo Residency on first connection. To run setup manually, run `python seed.py` with the same local secrets. Re-running setup keeps existing data and adds any missing sample categories. The free-tier setup uses no paid services or billing configuration. Provider quotas apply, including Groq request limits. Google Sheets uniqueness is enforced by the app within one Streamlit process. Use a single app instance as the writer.
 
 ## Edit services and links
 
@@ -51,6 +51,7 @@ The `public_url` fields contain `TODO_VERIFY`. To enable a direct link, manually
 ## Demo data and boundaries
 
 - Demo Residency and its seeded counts are illustrative. Tester vouches are self-reported, deduplicated per session, building and category, and shown separately. They are not verified household bookings.
+- Building recommendations use fictional sample profiles. A profile appears only for the same society and category, with open slots and at least five building jobs. Requests preview the proposed flow and log an anonymous event. They do not contact anyone.
 - Hosted matching sends job descriptions to Groq. The app asks users to omit personal information and keeps recent text in session state. The private Sheet stores event metadata, with no message text.
 - The app does not place bookings, access customer accounts, message professionals, call Urban Company APIs, scrape pages, quote prices or confirm availability. Link-click events describe outbound clicks only.
 - Fixed safety guidance comes before service suggestions when a hazard is detected. It is based on [IndianOil's LPG emergency guidance](https://iocl.com/Recognise%20%26%20Respond%20to%20Pipeline%20Leaks) and the [India emergency response service](https://112.gov.in/). Automated detection cannot cover every situation.

@@ -9,6 +9,7 @@ from catalogue import load_catalogue
 from db import DEMO_ID, THRESHOLD, SheetsStore, SQLiteStore, choose_proof, clean_label, match_name, similar_names, valid_pincode
 
 from llm import make_client
+from professionals import ROLE_LABELS
 
 st.set_page_config(page_title="UC Home Help — Ask Your Building", page_icon="🏠", layout="centered")
 st.html("""
@@ -57,6 +58,7 @@ def record(event, category=None):
 
 
 def select_building(society_id):
+    st.session_state.pop("pro_requests", None)
     st.session_state.society_id = society_id
     if society_id:
         st.query_params["society"] = society_id
@@ -166,6 +168,7 @@ def select_example(text):
 
 
 def reset_ask():
+    st.session_state.pop("pro_requests", None)
     st.session_state.history = []
     st.session_state.result = None
     st.session_state.pending_text = None
@@ -196,6 +199,7 @@ def submit(text):
         return
     st.session_state.pending_text = None
     st.session_state.result = answer
+    st.session_state.pop("pro_requests", None)
     st.session_state.answer_id = str(uuid4())
     event = "safety_shown" if answer.type == "safety" else answer.type
     record(event, answer.match.category_key if answer.match else None)
@@ -203,6 +207,43 @@ def submit(text):
         history.append({"role": "assistant", "content": answer.clarifying_question})
     st.session_state.history = history[-6:]
     st.rerun()
+
+
+def preview_pro_request(card_key, first_name, category):
+    requests = st.session_state.setdefault("pro_requests", {})
+    requests[card_key] = first_name
+    record("pro_request_demo", category)
+
+
+@st.fragment
+def render_service_actions(service, society_name, recommendations, key):
+    requested = st.session_state.get("pro_requests", {}).get(key)
+    if recommendations:
+        st.markdown("**Recommended by your building**")
+        for index, pro in enumerate(recommendations):
+            with st.container(border=True):
+                avatar, details = st.columns([1, 6])
+                avatar.markdown(f"**{pro.first_name[0]}**")
+                with details:
+                    role = ROLE_LABELS.get(service.category_key, service.category_name)
+                    st.markdown(f"**{pro.first_name} · {role}**")
+                    st.caption("sample data")
+                    st.text(f"{pro.building_jobs} jobs in {society_name} · "
+                            f"{pro.neighbour_rating:g}★ from your neighbours")
+                    st.caption("Has open slots in the next 2 days")
+                    st.button("Request this professional", key=f"request-{key}-{index}",
+                              on_click=preview_pro_request,
+                              args=(key, pro.first_name, service.category_key))
+                    st.caption("If they can't take it, any available UC professional is assigned automatically.")
+        st.caption("Counts are anonymous. We never show which homes a professional visited.")
+    url, label = service.target
+    if requested and any(pro.first_name == requested for pro in recommendations):
+        st.info(f"In the Urban Company app, this sends a request to {requested}. They can accept or decline. "
+                "If they decline or don't respond, your booking goes to any available professional. "
+                "This demo does not send any request.")
+        label = "See this service on Urban Company ↗"
+    st.link_button(label, url, key=f"link-{key}", type="primary",
+                   width="stretch", on_click=record, args=("link_click", service.category_key))
 
 
 def render_option(match, society, counts, position):
@@ -229,9 +270,14 @@ def render_option(match, society, counts, position):
                 st.caption("Building and locality vouch counts are below the display threshold.")
         else:
             st.caption("Use the Your building tab to see available local vouches.")
-        url, label = service.target
-        st.link_button(label, url, key=f"link-{key}", type="primary",
-                       width="stretch", on_click=record, args=("link_click", service.category_key))
+        recommendations = []
+        if society:
+            try:
+                recommendations = store.professionals(society["id"], service.category_key)
+            except Exception:
+                # Keep the service answer usable during a recommendations read error.
+                pass
+        render_service_actions(service, society["name"] if society else "", recommendations, key)
         if society and position == 0 and st.button(
             "Used this service? Add a demo vouch", key=f"vouch-{key}", width="stretch"
         ):
@@ -354,5 +400,8 @@ with st.expander("About this demo"):
              "This standalone demo links to public UC pages. It cannot make bookings or message anyone.")
     st.write("Illustrative counts and self-reported demo vouches are separate. A production integration "
              "could ask households to explicitly recommend a service after a completed booking.")
+    st.write("In production, recommendations would come from real ratings in your building, "
+             "availability would be read from the professional's existing calendar without changing it, "
+             "and requests would use UC's existing preferred-professional flow with automatic fallback.")
     st.write("In the hosted demo, the job description is sent to Groq for matching. "
              "In-app event records store anonymous session IDs and event types, with no message text.")

@@ -1,9 +1,13 @@
 from copy import deepcopy
+from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import Mock
 from uuid import uuid4
 
 import pytest
+from streamlit.testing.v1 import AppTest
+
+from agent import interpret
 
 from db import DEMO_ID, SHEET_HEADERS, SheetsStore, choose_proof
 from seed import seed_sheet
@@ -70,6 +74,8 @@ def test_seed_header_and_vouch_counts_are_idempotent(mock_sheet):
         assert store.worksheets[name].rows[0] == list(columns)
     assert len(store.worksheets["societies"].rows) == 2
     assert len(store.worksheets["vouches"].rows) == 12
+    assert len(store.worksheets["professionals"].rows) == 22
+    assert [pro.first_name for pro in store.professionals(DEMO_ID, "plumbing")] == ["Nivaro"]
     assert choose_proof(store.society(DEMO_ID), store.counts(DEMO_ID), "plumbing").count == 9
 
 
@@ -100,3 +106,66 @@ def test_event_row_writes_only_the_expected_fields(mock_sheet):
     row = store.worksheets["events"].rows[-1]
     assert len(row) == len(SHEET_HEADERS["events"])
     assert row[1:4] == ["session", "ask", ""]
+
+@pytest.fixture
+def hosted_app(monkeypatch, mock_sheet):
+    store, sheet = mock_sheet
+    monkeypatch.delenv("UC_LOCAL_DEV", raising=False)
+    make_client = Mock(return_value=object())
+    agent = Mock(side_effect=lambda history, catalogue, **_: interpret(history, catalogue, local=True))
+    monkeypatch.setattr("llm.make_client", make_client)
+    monkeypatch.setattr("agent.interpret", agent)
+    at = AppTest.from_file(str(Path(__file__).resolve().parents[1] / "app.py"), default_timeout=10)
+    at.secrets.update({"GROQ_API_KEY": "test", "SHEET_ID": sheet.id,
+                       "gcp_service_account": {"client_email": "fixture@example.invalid"}})
+    return at, store, agent
+
+
+def ask_plumbing(at):
+    at.run()
+    assert not at.exception
+    at.text_input(key="ask_text").set_value("kitchen sink choked water not going")
+    next(b for b in at.button if b.label == "Find a service").click().run()
+    assert not at.exception
+
+
+def test_professional_request_explains_and_only_logs_one_event(hosted_app, monkeypatch):
+    at, store, agent = hosted_app
+    ask_plumbing(at)
+    assert any("Recommended by your building" in item.value for item in at.markdown)
+    assert any("sample data" == item.value for item in at.caption)
+    assert any("If they can't take it" in item.value for item in at.caption)
+    assert any("11 jobs in Demo Residency · 4.8★ from your neighbours" == item.value for item in at.text)
+    assert agent.call_count == 1
+    def unexpected_network(*args, **kwargs):
+        pytest.fail("A request preview must not start a network connection")
+    monkeypatch.setattr("socket.create_connection", unexpected_network)
+    reads = {name: sheet.reads for name, sheet in store.worksheets.items()}
+    all_rows = {name: deepcopy(sheet.rows) for name, sheet in store.worksheets.items()}
+    next(b for b in at.button if b.label == "Request this professional").click().run()
+    assert not at.exception
+    assert agent.call_count == 1
+    assert {name: sheet.reads for name, sheet in store.worksheets.items()} == reads
+    for name, sheet in store.worksheets.items():
+        if name == "events":
+            assert sheet.rows[:-1] == all_rows[name]
+            assert sheet.rows[-1][2:4] == ["pro_request_demo", "plumbing"]
+        else:
+            assert sheet.rows == all_rows[name]
+    assert any("In the Urban Company app, this sends a request to Nivaro." in item.value
+               and "This demo does not send any request." in item.value for item in at.info)
+    assert any(item.proto.label == "See this service on Urban Company ↗"
+               and item.proto.url == "https://www.urbancompany.com/" for item in at.get("link_button"))
+
+
+def test_section_is_hidden_without_an_eligible_professional(hosted_app):
+    at, store, _ = hosted_app
+    sheet = store.worksheets["professionals"]
+    columns = sheet.rows[0]
+    for row in sheet.rows[1:]:
+        if row[columns.index("category_key")] == "plumbing":
+            row[columns.index("open_slots_next_48h")] = 0
+    ask_plumbing(at)
+    assert not any("Recommended by your building" in item.value for item in at.markdown)
+    assert not any(b.label == "Request this professional" for b in at.button)
+    assert any("9 sample homes" in item.value for item in at.info)

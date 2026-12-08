@@ -3,6 +3,7 @@ from uuid import UUID, uuid5
 
 from db import (DEMO_COUNTS, DEMO_ID, SHEET_HEADERS, SHEETS_WRITE_LOCK, cached_rows,
                 is_demo, open_spreadsheet, timestamp, uncached_rows)
+from professionals import demo_rows
 
 
 def seed_sheet(spreadsheet):
@@ -41,6 +42,16 @@ def seed_sheet(spreadsheet):
         if new_rows:
             vouches.append_rows(new_rows, value_input_option="RAW")
             cached_rows.clear(spreadsheet.id, "vouches", vouches)
+        professionals = worksheets["professionals"]
+        existing_profiles = {row["id"] for row in uncached_rows(professionals)}
+        columns = SHEET_HEADERS["professionals"]
+        profiles = [
+            [row[column] for column in columns[:-1]] + [timestamp()]
+            for row in demo_rows(demo_id) if row["id"] not in existing_profiles
+        ]
+        if profiles:
+            professionals.append_rows(profiles, value_input_option="RAW")
+            cached_rows.clear(spreadsheet.id, "professionals", professionals)
         return {name: worksheets[name] for name in SHEET_HEADERS}
 
 

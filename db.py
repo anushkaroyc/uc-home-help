@@ -11,6 +11,8 @@ from threading import RLock
 import gspread
 import streamlit as st
 
+from professionals import demo_rows, recommend_professionals
+
 DEMO_ID = "1188fcd2-8a03-4595-8640-86b176113a53"
 DEMO_COUNTS = {
     "cleaning": 21, "plumbing": 9, "electrical": 7, "ac_appliance": 12, "pest_control": 6,
@@ -130,6 +132,9 @@ class SQLiteStore:
         with self.connection() as db:
             return [dict(r) for r in db.execute(sql, (society_id, society_id))]
 
+    def professionals(self, society_id, category_key):
+        return recommend_professionals(demo_rows(DEMO_ID), society_id, category_key)
+
     def vouch(self, society_id, category_key, session_id):
         with self.connection() as db:
             return db.execute(
@@ -147,6 +152,10 @@ SHEET_HEADERS = {
     "societies": ("id", "name", "pincode", "locality", "is_demo", "created_at"),
     "vouches": ("id", "society_id", "category_key", "source", "session_id", "created_at", "count"),
     "events": ("id", "session_id", "event_type", "category_key", "created_at"),
+    "professionals": (
+        "id", "society_id", "category_key", "first_name", "building_jobs", "neighbour_rating",
+        "open_slots_next_48h", "source", "created_at",
+    ),
 }
 SHEETS_WRITE_LOCK = RLock()
 
@@ -240,6 +249,9 @@ class SheetsStore:
                     seen.add(marker)
         return [{"scope": scope, "category_key": category, "source": source, "count": count}
                 for (scope, category, source), count in totals.items()]
+
+    def professionals(self, society_id, category_key):
+        return recommend_professionals(self._read("professionals"), society_id, category_key)
 
     def vouch(self, society_id, category_key, session_id):
         with SHEETS_WRITE_LOCK:
